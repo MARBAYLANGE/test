@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Operating Model Designer</title>
+<style>
+:root{
+  --im-blue-green:#67817F; --im-green-grey:#B9C7C2;
+  --im-black:#1F1F23; --im-ash:#30373B; --im-grey:#A8A5A1;
+  --im-egg:#F8F5E7; --im-light-grey:#F2F2F1; --im-white:#FFFFFF;
+  --im-bg-60:#A4B3B2; --im-bg-30:#C2CDCC; --im-bg-light:#E1E6E5; --im-bg-near-white:#F1F4F3;
+  --im-gg-60:#D5DDDA; --im-gg-30:#E3E9E7;
+  --im-red:#451F23; --im-piggy:#E1C1B5; --im-brown:#9A6E44; --im-yellow:#E4B73C;
+  --font-display:'Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif;
+  --font-body:Arial,Helvetica,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:var(--font-body);color:var(--im-black);background:var(--im-light-grey);font-size:14px;line-height:1.45}
+button{font-family:var(--font-body);cursor:pointer}
+input,select,textarea{font-family:var(--font-body);font-size:13px}
+em{font-style:italic}
+.app{display:flex;flex-direction:column;min-height:100vh}
+
+/* Header */
+header.top{background:var(--im-black);color:var(--im-white);display:flex;align-items:center;justify-content:space-between;padding:0 24px;height:56px;flex-shrink:0}
+header.top .brand{display:flex;align-items:baseline;gap:14px}
+header.top .logo{font-family:var(--font-body);font-weight:700;letter-spacing:.04em;font-size:15px}
+header.top .logo::after{content:"_";color:var(--im-green-grey)}
+header.top .proj{font-size:13px;color:var(--im-bg-30)}
+header.top .proj input{background:transparent;border:none;border-bottom:1px solid transparent;color:var(--im-white);font-size:13px;width:220px;padding:2px 0}
+header.top .proj input:hover{border-bottom-color:var(--im-ash)}
+header.top .proj input:focus{outline:none;border-bottom-color:var(--im-blue-green)}
+header.top .io{display:flex;gap:10px;align-items:center}
+.saved{font-size:12px;color:var(--im-grey);margin-right:8px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.saved .chk{color:var(--im-green-grey);font-size:13px}
+header.top .io .btn{
+  background:transparent;
+  color:var(--im-light-grey);
+  border:1px solid rgba(255,255,255,.22);
+  border-radius:7px;
+  text-transform:none;
+  letter-spacing:0;
+  font-weight:400;
+  font-size:12.5px;
+  padding:8px 15px;
+  transition:all .15s ease;
+}
+header.top .io .btn:hover{
+  background:rgba(255,255,255,.08);
+  border-color:rgba(255,255,255,.45);
+  color:#fff;
+}
+
+/* Nav tabs */
+nav.tabs{background:var(--im-white);border-bottom:1px solid var(--im-bg-light);display:flex;padding:0 24px;gap:4px;flex-shrink:0}
+nav.tabs button{background:none;border:none;padding:14px 18px;font-size:13px;font-weight:700;color:var(--im-grey);border-bottom:2px solid transparent;letter-spacing:.02em}
+nav.tabs button:hover{color:var(--im-ash)}
+nav.tabs button.active{color:var(--im-blue-green);border-bottom-color:var(--im-blue-green)}
+nav.tabs button .cnt{font-weight:400;color:var(--im-grey);margin-left:5px;font-size:12px}
+
+/* Layout */
+main{flex:1;padding:24px;max-width:1320px;width:100%;margin:0 auto}
+.view-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:18px;gap:16px;flex-wrap:wrap}
+.view-head h1{font-family:var(--font-display);font-weight:400;font-size:26px;line-height:1.15}
+.view-head p.sub{color:var(--im-ash);font-size:13px;margin-top:4px;max-width:640px}
+
+/* Buttons */
+.btn{background:var(--im-blue-green);color:#fff;border:none;border-radius:2px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:9px 16px;transition:all .15s ease}
+.btn:hover{background:#566b69}
+.btn.sec{background:transparent;color:var(--im-blue-green);border:1px solid var(--im-blue-green)}
+.btn.sec:hover{background:var(--im-bg-near-white)}
+.btn.ghost{background:transparent;color:var(--im-ash);border:1px solid var(--im-bg-light);text-transform:none;letter-spacing:0;font-weight:400}
+.btn.ghost:hover{border-color:var(--im-grey)}
+.btn.sm{padding:6px 11px;font-size:11px}
+.btn.danger{color:var(--im-red);border-color:var(--im-bg-light);background:transparent;text-transform:none;letter-spacing:0;font-weight:400}
+.btn.danger:hover{border-color:var(--im-red)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+
+/* Cards / KPI */
+.card{background:#fff;border:1px solid var(--im-bg-light);border-radius:2px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:22px}
+.kpi{background:#fff;border:1px solid var(--im-bg-light);border-radius:2px;padding:16px 18px}
+.kpi .n{font-family:var(--font-display);font-size:30px;line-height:1;color:var(--im-blue-green)}
+.kpi .n.warn{color:var(--im-brown)}
+.kpi .n.bad{color:var(--im-red)}
+.kpi .l{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--im-grey);margin-top:8px}
+
+/* Tables */
+table{width:100%;border-collapse:collapse;background:#fff;font-size:13px}
+.tablewrap{border:1px solid var(--im-bg-light);border-radius:2px;overflow:hidden}
+th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--im-grey);font-weight:700;padding:11px 14px;border-bottom:1px solid var(--im-bg-light);background:var(--im-bg-near-white);white-space:nowrap}
+td{padding:10px 14px;border-bottom:1px solid var(--im-light-grey);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--im-bg-near-white)}
+td.muted,.muted{color:var(--im-grey)}
+td input,td select{border:1px solid var(--im-bg-light);border-radius:2px;padding:5px 7px;width:100%;background:#fff}
+td input:focus,td select:focus{outline:none;border-color:var(--im-blue-green)}
+
+/* badges */
+.badge{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;padding:3px 7px;border-radius:2px;margin-right:4px}
+.b-fn{background:var(--im-bg-light);color:var(--im-ash)}
+.b-team{background:var(--im-gg-30);color:var(--im-ash)}
+.b-mgr{background:#efe1d6;color:var(--im-brown)}
+.b-role{background:var(--im-bg-30);color:var(--im-ash)}
+.st{display:inline-flex;align-items:center;gap:6px;font-size:12px}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.dot.unchanged{background:var(--im-grey)}
+.dot.moved{background:var(--im-blue-green)}
+.dot.unalloc{background:var(--im-brown)}
+.dot.tbd{background:var(--im-yellow)}
+
+/* People view toolbar */
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.toolbar input.search,.toolbar select{border:1px solid var(--im-bg-light);border-radius:2px;padding:8px 10px;background:#fff}
+.toolbar input.search{min-width:220px}
+
+/* Builder */
+.builder{display:flex;flex-direction:column;gap:16px}
+.fn-card{border:1px solid var(--im-bg-light);border-left:3px solid var(--im-blue-green);border-radius:2px;background:#fff}
+.fn-head{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--im-bg-light);flex-wrap:wrap}
+.fn-head input.fn-name{font-family:var(--font-display);font-size:18px;border:none;border-bottom:1px solid transparent;flex:1;min-width:180px;padding:2px 0}
+.fn-head input.fn-name:hover{border-bottom-color:var(--im-bg-light)}
+.fn-head input.fn-name:focus{outline:none;border-bottom-color:var(--im-blue-green)}
+.fn-lead{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--im-ash)}
+.fn-lead select{border:1px solid var(--im-bg-light);border-radius:2px;padding:5px 7px;background:#fff;max-width:200px}
+.teams{padding:14px 16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.team-card{border:1px solid var(--im-bg-light);border-radius:2px;background:var(--im-bg-near-white)}
+.team-head{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--im-bg-light)}
+.team-head input.team-name{font-weight:700;font-size:13px;border:none;background:transparent;flex:1;border-bottom:1px solid transparent;padding:2px 0}
+.team-head input.team-name:focus{outline:none;border-bottom-color:var(--im-blue-green)}
+.roles{padding:8px 12px;display:flex;flex-direction:column;gap:6px}
+.role-row{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--im-bg-light);border-radius:2px;padding:6px 8px}
+.role-row input.role-title{border:none;flex:1;font-size:12px;padding:2px 0}
+.role-row input.role-title:focus{outline:none}
+.role-row input.role-hc{width:42px;text-align:center;border:1px solid var(--im-bg-light);border-radius:2px;padding:3px}
+.lead-tag{font-size:9px;font-weight:700;letter-spacing:.04em;color:var(--im-blue-green);border:1px solid var(--im-blue-green);border-radius:2px;padding:2px 4px;cursor:pointer;white-space:nowrap}
+.lead-tag.off{color:var(--im-grey);border-color:var(--im-bg-light)}
+.x{cursor:pointer;color:var(--im-grey);font-size:15px;line-height:1;padding:2px 4px;border-radius:2px}
+.x:hover{color:var(--im-red);background:var(--im-light-grey)}
+.add-inline{display:flex;gap:6px;padding:8px 12px}
+.add-inline input{flex:1;border:1px solid var(--im-bg-light);border-radius:2px;padding:6px 8px}
+.topbox{display:flex;align-items:center;gap:10px;padding:12px 16px;margin-bottom:16px}
+.topbox .tb-cap{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--im-grey);font-weight:700;white-space:nowrap}
+.topbox input{border:1px solid var(--im-bg-light);border-radius:2px;padding:8px 10px;background:#fff;flex:1;min-width:200px}
+.topbox input:focus{outline:none;border-color:var(--im-blue-green)}
+
+/* Allocate v2 — scalable lists */
+.progress-pill{background:var(--im-bg-near-white);border:1px solid var(--im-bg-light);border-radius:2px;padding:8px 14px;font-size:12px;font-weight:700;color:var(--im-blue-green);white-space:nowrap}
+.alloc2{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+@media(max-width:980px){.alloc2{grid-template-columns:1fr}}
+.alloc-people,.alloc-roles{display:flex;flex-direction:column;min-width:0}
+.ap-toolbar{display:flex;gap:8px;align-items:center;padding:12px;border-bottom:1px solid var(--im-bg-light);flex-wrap:wrap}
+.ap-toolbar .search{flex:1;min-width:150px;border:1px solid var(--im-bg-light);border-radius:2px;padding:8px 10px}
+.ap-toolbar select{border:1px solid var(--im-bg-light);border-radius:2px;padding:8px 10px;background:#fff}
+.ap-toolbar .selall{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--im-ash);white-space:nowrap;cursor:pointer}
+.ap-list{max-height:60vh;overflow:auto}
+.prow{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--im-light-grey);cursor:pointer}
+.prow:hover{background:var(--im-bg-near-white)}
+.prow.sel{background:var(--im-bg-light)}
+.prow .psel{flex-shrink:0;cursor:pointer;width:15px;height:15px}
+.pinfo{flex:1;min-width:0}
+.pinfo .pn{font-weight:700;font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pinfo .pm{font-size:11px;color:var(--im-grey);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ptgt{font-size:11px;color:var(--im-blue-green);white-space:nowrap;display:flex;align-items:center;gap:5px;flex-shrink:0;max-width:46%;overflow:hidden}
+.ptgt.none{color:var(--im-grey);font-style:italic}
+.ptgt .rm{cursor:pointer;color:var(--im-grey);font-size:14px;line-height:1}
+.ptgt .rm:hover{color:var(--im-red)}
+.ap-empty{padding:28px;text-align:center;color:var(--im-grey);font-size:12px}
+.alloc-roles .ar-head{padding:12px;border-bottom:1px solid var(--im-bg-light);font-size:12px;font-weight:700;color:var(--im-ash)}
+.alloc-roles .ar-head .muted{font-weight:400;font-size:11px}
+.alloc-roles .ap-toolbar{padding:12px}
+.ar-hint{font-size:11px;color:var(--im-grey);padding:0 12px 8px}
+.ar-list{max-height:62vh;overflow:auto;padding:4px 12px 12px}
+.ar-fn{font-family:var(--font-display);font-size:16px;margin:12px 0 4px}
+.ar-team{font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--im-grey);font-weight:700;margin:8px 0 4px}
+.rslot{border:1px solid var(--im-bg-light);border-radius:2px;padding:8px 10px;margin-bottom:6px;cursor:pointer;transition:all .12s ease}
+.rslot:hover{border-color:var(--im-blue-green);background:var(--im-bg-near-white)}
+.rs-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.rs-title{font-size:12.5px;font-weight:700}
+.rs-title .leadmark{font-size:8px;color:var(--im-blue-green);font-weight:700;margin-left:5px}
+.rs-cap{font-size:11px;color:var(--im-grey);flex-shrink:0}
+.rs-cap.full{color:var(--im-blue-green)}
+.rs-cap.over{color:var(--im-red)}
+.rs-fill{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.assign-bar{position:sticky;bottom:0;display:none;align-items:center;gap:10px;background:#fff;border:1px solid var(--im-blue-green);border-radius:2px;padding:10px 14px;margin-top:14px;box-shadow:0 -2px 10px rgba(31,31,35,.08)}
+.assign-bar.show{display:flex}
+.assign-bar .ab-count{font-weight:700;font-size:13px;color:var(--im-blue-green);white-space:nowrap}
+.assign-bar select{flex:1;border:1px solid var(--im-bg-light);border-radius:2px;padding:8px 10px;background:#fff;max-width:440px}
+.fn-mgr-title{border:1px solid var(--im-bg-light);border-radius:2px;padding:5px 8px;font-size:12px;width:150px}
+.fn-mgr-title:focus{outline:none;border-color:var(--im-blue-green)}
+.fn-mgr-who{font-size:11px;color:var(--im-blue-green);font-weight:700}
+.fn-mgr-who.none{color:var(--im-grey);font-weight:400;font-style:italic}
+.rslot.mgr{border-left:3px solid var(--im-blue-green);background:var(--im-bg-near-white)}
+.rslot.mgr .leadmark{font-size:8px;color:var(--im-blue-green);font-weight:700;margin-left:6px}
+
+/* New-org visual builder */
+.nob-top{display:flex;align-items:center;gap:10px;padding:12px 16px;margin-bottom:14px;background:#fff;border:1px solid var(--im-bg-light);border-radius:2px}
+.nob-top .nob-cap{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--im-grey);font-weight:700;white-space:nowrap}
+.nob-top .nob-name{flex:1;min-width:200px;border:1px solid var(--im-bg-light);border-radius:2px;padding:8px 10px}
+.nob-top .nob-name:focus{outline:none;border-color:var(--im-blue-green)}
+.nob-stage{overflow:auto;padding:20px 10px 26px;background:var(--im-bg-near-white);border:1px solid var(--im-bg-light);border-radius:2px}
+.nob-inner{display:inline-flex;flex-direction:column;align-items:center;min-width:100%}
+.nob-lead{background:var(--im-blue-green);color:#fff;border-radius:4px;padding:13px 34px;font-size:18px;font-weight:700;white-space:nowrap}
+.nob-stem{width:1px;height:20px;background:var(--im-bg-30)}
+.bfn-row{display:flex;align-items:flex-start;border-top:1px solid var(--im-bg-30);padding-top:22px}
+.bfn{width:248px;flex-shrink:0;padding:0 9px;display:flex;flex-direction:column;position:relative}
+.bfn::before{content:'';position:absolute;top:-22px;left:50%;width:1px;height:22px;background:var(--im-bg-30)}
+.bfn-head{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--im-bg-light);border-top:3px solid var(--im-blue-green);border-radius:2px;padding:9px 11px}
+.bfn-name{flex:1;border:none;font-weight:700;font-size:13.5px;padding:2px 0;min-width:0}
+.bfn-name:focus{outline:none}
+.bfn-mgr{display:flex;flex-direction:column;gap:3px;padding:8px 2px 10px}
+.bfn-mgr-title2{border:1px dashed var(--im-bg-light);border-radius:2px;padding:4px 7px;font-size:11px;color:var(--im-ash);width:100%}
+.bfn-mgr-title2:focus{outline:none;border-color:var(--im-blue-green);border-style:solid}
+.bfn-mgr-who{font-size:10.5px;color:var(--im-blue-green);font-weight:700;padding-left:2px}
+.bfn-mgr-who.none{color:var(--im-grey);font-weight:400;font-style:italic}
+.bfn-areas{display:flex;flex-direction:column;gap:9px}
+.barea{background:#fff;border:1px solid var(--im-bg-light);border-radius:2px;padding:8px 9px}
+.barea-head{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.barea-name{flex:1;border:none;border-bottom:1px solid transparent;font-weight:700;font-size:12px;padding:2px 0;min-width:0}
+.barea-name:focus{outline:none;border-bottom-color:var(--im-blue-green)}
+.brole-list{display:flex;flex-direction:column;gap:4px}
+.brole{display:flex;align-items:center;gap:5px;background:var(--im-bg-near-white);border:1px solid var(--im-bg-light);border-radius:2px;padding:4px 6px}
+.brole-title{flex:1;border:none;background:transparent;font-size:11.5px;padding:2px 0;min-width:0}
+.brole-title:focus{outline:none}
+.brole-hc{width:36px;text-align:center;border:1px solid var(--im-bg-light);border-radius:2px;padding:2px;font-size:11px}
+.brole-add{margin-top:6px;width:100%;border:1px dashed var(--im-bg-light);border-radius:2px;padding:5px 7px;font-size:11px;background:transparent;color:var(--im-grey)}
+.brole-add:focus{outline:none;border-color:var(--im-blue-green);color:var(--im-ash)}
+.bfn-addarea{margin-top:9px;width:100%}
+
+/* Allocation */
+.alloc{display:grid;grid-template-columns:300px 1fr;gap:18px;align-items:start}
+.pool{position:sticky;top:12px}
+.pool h3,.tree h3{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--im-grey);margin-bottom:10px}
+.pool .search{width:100%;border:1px solid var(--im-bg-light);border-radius:2px;padding:8px 10px;margin-bottom:10px}
+.pcard{border:1px solid var(--im-bg-light);border-radius:2px;background:#fff;padding:9px 11px;margin-bottom:7px;cursor:grab;transition:all .12s ease}
+.pcard:hover{border-color:var(--im-blue-green)}
+.pcard.selected{border-color:var(--im-blue-green);background:var(--im-bg-near-white);box-shadow:0 0 0 1px var(--im-blue-green)}
+.pcard.dragging{opacity:.4}
+.pcard .nm{font-weight:700;font-size:13px}
+.pcard .meta{font-size:11px;color:var(--im-grey);margin-top:2px}
+.pool .empty{font-size:12px;color:var(--im-grey);padding:14px;text-align:center;border:1px dashed var(--im-bg-light);border-radius:2px}
+.tree .fn{margin-bottom:18px}
+.tree .fn>.fn-t{font-family:var(--font-display);font-size:18px;margin-bottom:8px}
+.tree .team-block{border:1px solid var(--im-bg-light);border-radius:2px;background:#fff;margin-bottom:10px}
+.tree .team-block>.tb-head{padding:9px 13px;border-bottom:1px solid var(--im-bg-light);font-weight:700;font-size:13px;display:flex;justify-content:space-between;align-items:center;background:var(--im-bg-near-white)}
+.slot{display:flex;align-items:center;gap:10px;padding:9px 13px;border-bottom:1px solid var(--im-light-grey)}
+.slot:last-child{border-bottom:none}
+.slot.over{background:var(--im-bg-light);outline:1px dashed var(--im-blue-green);outline-offset:-3px}
+.slot .rt{width:200px;flex-shrink:0;font-size:13px}
+.slot .rt .leadmark{font-size:9px;color:var(--im-blue-green);font-weight:700;margin-left:5px}
+.slot .fill{flex:1;display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--im-bg-near-white);border:1px solid var(--im-bg-light);border-radius:2px;padding:3px 4px 3px 9px;font-size:12px}
+.chip .rm{cursor:pointer;color:var(--im-grey);font-size:13px;line-height:1}
+.chip .rm:hover{color:var(--im-red)}
+.slot .cap{font-size:11px;color:var(--im-grey);width:42px;text-align:right;flex-shrink:0}
+.slot .cap.full{color:var(--im-blue-green)}
+.slot .cap.over{color:var(--im-red)}
+.slot .vac{font-size:11px;color:var(--im-brown);font-style:italic}
+.hint{background:var(--im-bg-near-white);border:1px solid var(--im-bg-light);border-radius:2px;padding:10px 13px;font-size:12px;color:var(--im-ash);margin-bottom:14px}
+
+/* empty state */
+.empty-state{text-align:center;padding:60px 20px;color:var(--im-grey)}
+.empty-state .big{font-family:var(--font-display);font-size:22px;color:var(--im-ash);margin-bottom:8px}
+.empty-state p{max-width:440px;margin:0 auto 18px}
+
+/* modal */
+.modal-bg{position:fixed;inset:0;background:rgba(31,31,35,.5);display:flex;align-items:center;justify-content:center;z-index:50;padding:20px}
+.modal{background:#fff;border-radius:2px;max-width:600px;width:100%;max-height:88vh;overflow:auto}
+.modal-h{padding:18px 22px;border-bottom:1px solid var(--im-bg-light);display:flex;justify-content:space-between;align-items:center}
+.modal-h h2{font-family:var(--font-display);font-weight:400;font-size:20px}
+.modal-b{padding:22px}
+.modal-b textarea{width:100%;min-height:160px;border:1px solid var(--im-bg-light);border-radius:2px;padding:10px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;resize:vertical}
+.modal-b label{font-size:12px;font-weight:700;display:block;margin-bottom:6px;color:var(--im-ash)}
+.modal-b .note{font-size:12px;color:var(--im-grey);margin:10px 0}
+.modal-f{display:flex;justify-content:flex-end;gap:10px;padding:0 22px 22px}
+footer.foot{padding:16px 24px;text-align:center;font-size:11px;color:var(--im-grey)}
+.row-actions{display:flex;gap:6px}
+.spanwrap{margin-top:26px}
+.spanwrap h2{font-family:var(--font-display);font-weight:400;font-size:20px;margin-bottom:12px}
+
+/* Current org — lens toggle */
+.lens{display:inline-flex;border:1px solid var(--im-bg-light);border-radius:2px;overflow:hidden}
+.lens button{background:#fff;border:none;padding:9px 15px;font-size:12px;font-weight:700;color:var(--im-grey);letter-spacing:.02em}
+.lens button.on{background:var(--im-blue-green);color:#fff}
+.lens button+button{border-left:1px solid var(--im-bg-light)}
+.lens button:not(.on):hover{color:var(--im-ash)}
+
+/* Current org — reporting tree */
+.orgtree,.orgtree ul{list-style:none;margin:0;padding:0}
+.orgtree{background:#fff;border:1px solid var(--im-bg-light);border-radius:2px;padding:18px 20px}
+.orgtree ul{margin-left:20px;border-left:1px solid var(--im-bg-light);padding-left:16px}
+.orgtree li{position:relative;padding:4px 0}
+.onode{display:inline-flex;align-items:baseline;gap:11px;background:#fff;border:1px solid var(--im-bg-light);border-radius:2px;padding:7px 12px}
+.onode.ext{background:var(--im-bg-near-white);border-style:dashed}
+.onode .onm{font-weight:700;font-size:13px}
+.onode .ometa{font-size:11px;color:var(--im-grey)}
+.onode .ospan{font-size:10px;text-transform:uppercase;letter-spacing:.04em;color:var(--im-blue-green);border:1px solid var(--im-bg-light);border-radius:2px;padding:2px 6px;align-self:center}
+
+/* Current org — units grid */
+.units{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.unit-fn{border:1px solid var(--im-bg-light);border-left:3px solid var(--im-blue-green);border-radius:2px;background:#fff}
+.unit-fn>.uh{padding:12px 15px;border-bottom:1px solid var(--im-bg-light);display:flex;justify-content:space-between;align-items:baseline}
+.unit-fn>.uh .ufn{font-family:var(--font-display);font-size:17px}
+.unit-fn>.uh .uc{font-size:11px;color:var(--im-grey)}
+.unit-team{padding:11px 15px;border-bottom:1px solid var(--im-light-grey)}
+.unit-team:last-child{border-bottom:none}
+.unit-team .ut{font-size:12px;margin-bottom:7px;display:flex;justify-content:space-between;align-items:baseline}
+.unit-team .ut strong{font-weight:700}
+.unit-team .ut .rep{color:var(--im-grey);font-weight:400;font-size:11px}
+.unit-team .mem{display:flex;flex-wrap:wrap;gap:5px}
+.mchip{font-size:11px;background:var(--im-bg-near-white);border:1px solid var(--im-bg-light);border-radius:2px;padding:3px 8px}
+.mchip.mgr{border-color:var(--im-blue-green);color:var(--im-blue-green)}
+
+/* As-is / to-be side by side (legacy, retained) */
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+@media(max-width:1080px){.charts{grid-template-columns:1fr}}
+
+/* single fit-to-view chart stage */
+.chart-stage{position:relative;width:100%;overflow:hidden;background:var(--im-bg-near-white);border:1px solid var(--im-bg-light);border-radius:2px}
+.chart-inner{position:absolute;top:0;left:0;transform-origin:top left;will-change:transform}
+.chart-inner .muted{padding:40px;white-space:normal;max-width:360px}
+
+/* new-org column layout (leadership -> functions -> teams/roles) */
+.neworg{align-items:center}
+.neworg .fn-row{padding-top:0;gap:0}
+.lead-box{display:inline-flex;flex-direction:column;gap:3px;background:var(--im-blue-green);color:#fff;border-radius:3px;padding:14px 36px;text-align:left;min-width:180px}
+.lead-box .lead-label{font-size:10px;letter-spacing:.1em;font-weight:700;opacity:.85}
+.lead-box .lead-name{font-size:18px;font-weight:700;line-height:1.15}
+.lead-stem{width:1px;height:22px;background:var(--im-bg-30)}
+.fn-col{width:236px;display:flex;flex-direction:column}
+.fn-col-head{background:#fff;border:1px solid var(--im-bg-light);border-top:3px solid var(--im-blue-green);border-radius:2px;padding:12px 15px;text-align:left}
+.fn-title{font-weight:700;font-size:13.5px;line-height:1.25}
+.fn-col-body{display:flex;flex-direction:column;gap:8px;margin-top:11px}
+.area-box{background:#fff;border:1px solid var(--im-bg-light);border-radius:2px;padding:11px 14px;text-align:left}
+.area-title{font-size:12.5px;font-weight:700;color:var(--im-black);line-height:1.2}
+.mgr-line{font-size:11px;color:var(--im-ash);margin-top:4px;line-height:1.25}
+.area-box .mgr-line{font-size:10.5px}
+.mgr-line .vac{color:var(--im-grey);font-style:italic}
+.stat-line{font-size:10px;color:var(--im-grey);margin-top:3px;line-height:1.3}
+.area-box .stat-line{font-size:9.5px}
+.team-label{font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--im-grey);margin-top:7px;text-align:left;font-weight:700}
+.team-label:first-child{margin-top:0}
+.role-box{background:#fff;border:1px solid var(--im-bg-light);border-radius:2px;padding:10px 13px;text-align:left}
+.role-box .rname{font-size:12.5px;font-weight:400;display:block;color:var(--im-black)}
+.role-box .who{font-size:10.5px;color:var(--im-grey);display:block;margin-top:3px}
+.role-box.vac .who{color:var(--im-brown);font-style:italic}
+.role-box .lead-pip{font-size:8px;font-weight:700;letter-spacing:.05em;color:var(--im-blue-green);margin-left:6px;vertical-align:middle}
+.muted-mini{font-size:11px;color:var(--im-grey);padding:6px 2px;text-align:left}
+
+/* top-down org chart (horizontal siblings + connectors) */
+ul.orgchart{display:flex;justify-content:center;min-width:max-content;list-style:none;margin:0 auto;padding:0}
+.orgchart ul{display:flex;justify-content:center;list-style:none;margin:0;padding:22px 0 0 0;position:relative}
+.orgchart li{list-style:none;position:relative;text-align:center;padding:22px 9px 0 9px;display:flex;flex-direction:column;align-items:center}
+.orgchart li::before,.orgchart li::after{content:'';position:absolute;top:0;right:50%;width:50%;height:22px;border-top:1px solid var(--im-bg-30)}
+.orgchart li::after{right:auto;left:50%;border-left:1px solid var(--im-bg-30)}
+.orgchart li:only-child::before,.orgchart li:only-child::after{display:none}
+.orgchart li:only-child{padding-top:0}
+.orgchart li:first-child::before,.orgchart li:last-child::after{border:0 none}
+.orgchart li:last-child::before{border-right:1px solid var(--im-bg-30)}
+.orgchart ul ul::before{content:'';position:absolute;top:0;left:50%;width:0;height:22px;border-left:1px solid var(--im-bg-30)}
+.cnode{display:inline-flex;flex-direction:column;gap:2px;border-radius:7px;padding:8px 14px;font-size:12px;line-height:1.25;border:1px solid transparent;white-space:nowrap;align-self:center}
+.cnode .rl{font-weight:700}
+.cnode .ppl{font-size:10px;font-weight:400;color:var(--im-grey)}
+.cnode .ld{font-size:8px;font-weight:700;letter-spacing:.05em;color:inherit;opacity:.85;margin-left:5px}
+.cnode.lvl0{background:var(--im-blue-green);color:#fff}
+.cnode.lvl0 .ppl{color:rgba(255,255,255,.8)}
+.cnode.lvl1{background:var(--im-bg-60);color:var(--im-black);font-weight:700}
+.cnode.lvl2{background:var(--im-green-grey);color:var(--im-ash)}
+.cnode.lvl3{background:#fff;border-color:var(--im-bg-light)}
+.cnode.lvl3.vac .ppl{color:var(--im-brown);font-style:italic}
+.cnode.lvlp{background:var(--im-bg-60);color:var(--im-black)}
+.cnode.lvlx{background:#fff;border-style:dashed;border-color:var(--im-grey);color:var(--im-ash)}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <span class="logo">IM</span>
+      <span class="proj"><input id="projName" type="text" placeholder="Untitled engagement"></span>
+    </div>
+    <div class="io">
+      <span class="saved" id="savedStamp"></span>
+      <button class="btn ghost sm" id="btnImportCsv">Import people (CSV)</button>
+      <button class="btn ghost sm" id="btnExport">Export snapshot</button>
+      <button class="btn ghost sm" id="btnImport">Import snapshot</button>
+      <button class="btn ghost sm" id="btnReset">Reset</button>
+    </div>
+  </header>
+  <nav class="tabs" id="tabs">
+    <button data-view="currentorg" class="active">New org <span class="cnt" id="tabCurrentOrg"></span></button>
+    <button data-view="builder">Target structure <span class="cnt" id="tabBuilder"></span></button>
+    <button data-view="allocate">Allocate <span class="cnt" id="tabAlloc"></span></button>
+    <button data-view="impact">Impact <span class="cnt" id="tabImpact"></span></button>
+    <button data-view="people">People <span class="cnt" id="tabPeople"></span></button>
+  </nav>
+  <main id="main"></main>
+  <footer class="foot">Operating Model Designer · data is stored locally in this browser · export a snapshot to back up or share</footer>
+</div>
+
+<input type="file" id="fileCsv" accept=".csv,text/csv" style="display:none">
+<input type="file" id="fileJson" accept=".json,application/json" style="display:none">
+
+<script>
+"use strict";
+/* ============================ STATE ============================ */
+const LS_KEY = "opmodel_state_v1";
+const uid = (p="id") => p + "_" + Math.random().toString(36).slice(2,9);
+
+function blankState(){
+  return { meta:{ projectName:"", savedAt:null }, people:[], org:{ functions:[], rootLabel:"LEADERSHIP", rootName:"" } };
+}
+
+function seedState(){
+  const s = blankState();
+  s.meta.projectName = "Demo — Operating Model Redesign";
+  s.org.rootLabel = "LEADERSHIP";
+  s.org.rootName = "GT";
+  // --- current people (current allocation lives on the person record) ---
+  const P = (name,role,fn,team,mgr)=>({id:uid("p"),name,currentRole:role,currentFunction:fn,currentTeam:team,currentManager:mgr,targetRoleId:null});
+  s.people = [
+    P("Anna Berg","Process Engineer","Production","Line A","Lars Holm"),
+    P("Mikkel Sørensen","Process Engineer","Production","Line B","Lars Holm"),
+    P("Sofia Lind","Automation Engineer","Engineering","Controls","Eva Dahl"),
+    P("Jonas Pedersen","Maintenance Lead","Production","Line A","Lars Holm"),
+    P("Lars Holm","Production Manager","Production","Management","Karen Vase"),
+    P("Eva Dahl","Engineering Manager","Engineering","Management","Karen Vase"),
+    P("Nina Krogh","Line Designer","Engineering","Design","Eva Dahl"),
+    P("Tobias Munk","SCADA Specialist","Engineering","Controls","Eva Dahl"),
+    P("Camilla Ø.","Installation Coordinator","Projects","Site","Karen Vase"),
+  ];
+  // --- target structure (built in the tool) ---
+  const role = (title,hc=1,lead=false)=>({id:uid("r"),title,headcount:hc,isLead:lead});
+  const mgrRole = (title="Function Manager")=>({id:uid("r"),title,headcount:1,isFunctionManager:true});
+  const modulesDesign = { id:uid("t"), name:"Module Design", roles:[ role("Design Manager",1,true), role("Line Designer",2) ] };
+  const modulesProcess = { id:uid("t"), name:"Process & Build", roles:[ role("Process Lead",1,true), role("Process Engineer",2) ] };
+  const fnModules = { id:uid("f"), name:"Modules", managerRole:mgrRole(), leadRoleId:null, teams:[modulesDesign,modulesProcess] };
+  fnModules.leadRoleId = fnModules.managerRole.id;
+  const otControls = { id:uid("t"), name:"Controls & SCADA", roles:[ role("OT Lead",1,true), role("Automation Engineer",1), role("SCADA Specialist",1) ] };
+  const fnOT = { id:uid("f"), name:"Operational Technology", managerRole:mgrRole(), leadRoleId:null, teams:[otControls] };
+  fnOT.leadRoleId = fnOT.managerRole.id;
+  s.org.functions = [fnModules, fnOT];
+  // --- starter allocations: function manager -> area lead -> member chain, plus vacant cases ---
+  s.people[4].targetRoleId = fnModules.managerRole.id;   // Lars Holm -> Modules function manager
+  s.people[1].targetRoleId = modulesProcess.roles[0].id; // Mikkel -> Process Lead (area lead, reports to Lars)
+  s.people[0].targetRoleId = modulesProcess.roles[1].id; // Anna -> Process Engineer (reports to Mikkel)
+  s.people[2].targetRoleId = otControls.roles[1].id;     // Sofia -> Automation Engineer (OT lead + fn mgr vacant -> TBD)
+  s.people[6].targetRoleId = modulesDesign.roles[1].id;  // Nina -> Line Designer (Design Manager vacant -> TBD)
+  return s;
+}
+
+let state = load();
+normalize();
+let view = "currentorg";
+let selectedPersonId = null;   // (legacy, unused)
+let peopleFilter = { q:"", status:"all" };
+let orgLens = "chart";   // organisation view: 'chart' | 'reporting' | 'units'
+
+// ensure every function has a built-in manager position (migration + new functions)
+function normalize(){
+  if(!state.org) return;
+  (state.org.functions||[]).forEach(f=>{
+    if(!f.managerRole) f.managerRole = { id:uid("r"), title:"Function Manager", headcount:1, isFunctionManager:true };
+    f.leadRoleId = f.managerRole.id; // the function lead IS the function manager
+  });
+}
+
+function load(){
+  try{
+    const raw = localStorage.getItem(LS_KEY);
+    if(raw){ const s = JSON.parse(raw); if(s && s.org && s.people) return s; }
+  }catch(e){ console.warn("load failed",e); }
+  return seedState();
+}
+function save(){
+  state.meta.savedAt = new Date().toISOString();
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }
+  catch(e){ console.warn("save failed",e); }
+  stamp();
+}
+function stamp(){
+  const el = document.getElementById("savedStamp");
+  if(state.meta.savedAt){
+    const d = new Date(state.meta.savedAt);
+    el.innerHTML = "Saved " + d.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}) + ' <span class="chk">✓</span>';
+  } else el.textContent = "";
+}
+
+/* ============================ HELPERS ============================ */
+const esc = s => String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm = s => String(s==null?"":s).trim().toLowerCase();
+
+// find role + its location anywhere in target org
+function locateRole(roleId){
+  for(const f of state.org.functions){
+    if(f.managerRole && f.managerRole.id===roleId) return { fn:f, team:null, role:f.managerRole };
+    for(const t of f.teams){
+      for(const r of t.roles){
+        if(r.id===roleId) return { fn:f, team:t, role:r };
+      }
+    }
+  }
+  return null;
+}
+function personById(id){ return state.people.find(p=>p.id===id) || null; }
+// who fills a given role (returns array of people)
+function holdersOfRole(roleId){ return state.people.filter(p=>p.targetRoleId===roleId); }
+// the manager NAME a person reports to in the target structure
+function targetManagerName(person){
+  if(!person.targetRoleId) return null;
+  const loc = locateRole(person.targetRoleId);
+  if(!loc) return null;
+  const f = loc.fn;
+  // function manager sits at the top of the function -> reports to leadership
+  if(loc.role.isFunctionManager) return "(leadership)";
+  // area lead reports to the function manager; area member reports to the area lead
+  let mgrRoleId = null;
+  if(loc.team && loc.role.isLead){
+    mgrRoleId = f.managerRole ? f.managerRole.id : null;
+  } else if(loc.team){
+    const lead = loc.team.roles.find(r=>r.isLead);
+    mgrRoleId = lead ? lead.id : null;
+  }
+  if(!mgrRoleId) return "(no manager set)";
+  const holders = holdersOfRole(mgrRoleId);
+  if(holders.length===0){
+    const lr = locateRole(mgrRoleId);
+    return "(vacant: " + (lr?lr.role.title:"manager") + ")";
+  }
+  return holders.map(h=>h.name).join(", ");
+}
+function targetInfo(person){
+  if(!person.targetRoleId) return null;
+  const loc = locateRole(person.targetRoleId);
+  if(!loc) return null;
+  return { fn:loc.fn.name, team: loc.team ? loc.team.name : "Function lead", role:loc.role.title, manager:targetManagerName(person) };
+}
+// per-person delta
+function delta(person){
+  const t = targetInfo(person);
+  if(!t) return { status:"unalloc", changes:[], target:null };
+  const changes = [];
+  if(norm(person.currentFunction)!==norm(t.fn)) changes.push("function");
+  if(norm(person.currentTeam)!==norm(t.team)) changes.push("team");
+  if(norm(person.currentRole)!==norm(t.role)) changes.push("role");
+  let mgrTbd = /^\(/.test(t.manager||"");
+  if(!mgrTbd && norm(person.currentManager)!==norm(t.manager)) changes.push("manager");
+  let status = changes.length? "moved":"unchanged";
+  if(mgrTbd) status = "tbd";
+  return { status, changes, target:t, mgrTbd };
+}
+function allRoles(){
+  const out=[];
+  for(const f of state.org.functions){
+    if(f.managerRole) out.push({fn:f, team:null, role:f.managerRole});
+    for(const t of f.teams) for(const r of t.roles) out.push({fn:f,team:t,role:r});
+  }
+  return out;
+}
+function counts(){
+  const total = state.people.length;
+  const allocated = state.people.filter(p=>p.targetRoleId).length;
+  let moved=0, mgrCh=0, tbd=0;
+  state.people.forEach(p=>{ const d=delta(p); if(d.status==="moved")moved++; if(d.changes.includes("manager"))mgrCh++; if(d.status==="tbd")tbd++; });
+  // vacancies: sum of (headcount - holders) across roles, floored at 0
+  let vac=0, slots=0;
+  allRoles().forEach(({role})=>{ const h=holdersOfRole(role.id).length; slots+=role.headcount; vac+=Math.max(0, role.headcount-h); });
+  return { total, allocated, unalloc: total-allocated, moved, mgrCh, tbd, vac, slots };
+}
+
+/* ============================ MUTATIONS ============================ */
+function mutate(fn){ fn(); save(); render(); }
+
+/* ============================ RENDER ROUTER ============================ */
+function render(){
+  document.getElementById("projName").value = state.meta.projectName || "";
+  const c = counts();
+  document.getElementById("tabPeople").textContent = c.total ? "("+c.total+")":"";
+  document.getElementById("tabCurrentOrg").textContent = state.org.functions.length ? "("+state.org.functions.length+")":"";
+  document.getElementById("tabBuilder").textContent = state.org.functions.length ? "("+state.org.functions.length+")":"";
+  document.getElementById("tabAlloc").textContent = c.allocated+"/"+c.total;
+  document.getElementById("tabImpact").textContent = c.moved? "("+c.moved+")":"";
+  [...document.querySelectorAll("nav.tabs button")].forEach(b=>b.classList.toggle("active", b.dataset.view===view));
+  const m = document.getElementById("main");
+  if(view==="people") m.innerHTML = renderPeople();
+  else if(view==="currentorg") m.innerHTML = renderCurrentOrg();
+  else if(view==="builder") m.innerHTML = renderBuilder();
+  else if(view==="allocate") m.innerHTML = renderAlloc();
+  else if(view==="impact") m.innerHTML = renderImpact();
+  stamp();
+}
+
+/* ---------- PEOPLE ---------- */
+function renderPeople(){
+  const c = counts();
+  let rows = state.people.slice();
+  if(peopleFilter.q){ const q=norm(peopleFilter.q); rows = rows.filter(p=> norm(p.name).includes(q)||norm(p.currentFunction).includes(q)||norm(p.currentTeam).includes(q)||norm(p.currentRole).includes(q)); }
+  if(peopleFilter.status!=="all") rows = rows.filter(p=> delta(p).status===peopleFilter.status);
+
+  const body = rows.length ? rows.map(p=>{
+    const d = delta(p);
+    return `<tr data-pid="${p.id}">
+      <td><input data-f="name" value="${esc(p.name)}"></td>
+      <td><input data-f="currentRole" value="${esc(p.currentRole)}"></td>
+      <td><input data-f="currentFunction" value="${esc(p.currentFunction)}"></td>
+      <td><input data-f="currentTeam" value="${esc(p.currentTeam)}"></td>
+      <td><input data-f="currentManager" value="${esc(p.currentManager)}"></td>
+      <td>${statusPill(d)}</td>
+      <td class="row-actions"><span class="x" data-act="delPerson" title="Remove">&times;</span></td>
+    </tr>`;
+  }).join("") : `<tr><td colspan="7" class="muted" style="padding:24px;text-align:center">No people match. ${state.people.length? "Adjust the filter.":"Add a row or import a CSV."}</td></tr>`;
+
+  return `
+  <div class="view-head">
+    <div><h1>Current <em>workforce</em></h1>
+      <p class="sub">Each person's current allocation defines the as-is organisation, shown under <strong>New org</strong>. You only build the target structure.</p></div>
+    <div class="row-actions">
+      <button class="btn sec sm" data-act="addPerson">+ Add person</button>
+      <button class="btn ghost sm" id="btnImportCsv2">Import CSV</button>
+    </div>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><div class="n">${c.total}</div><div class="l">People</div></div>
+    <div class="kpi"><div class="n">${c.allocated}</div><div class="l">Allocated</div></div>
+    <div class="kpi"><div class="n ${c.unalloc?'warn':''}">${c.unalloc}</div><div class="l">Not yet placed</div></div>
+    <div class="kpi"><div class="n">${state.org.functions.length}</div><div class="l">Target functions</div></div>
+  </div>
+  <div class="toolbar">
+    <input class="search" id="peopleSearch" placeholder="Search name, function, team, role…" value="${esc(peopleFilter.q)}">
+    <select id="peopleStatus">
+      <option value="all"${peopleFilter.status==="all"?" selected":""}>All statuses</option>
+      <option value="unalloc"${peopleFilter.status==="unalloc"?" selected":""}>Not placed</option>
+      <option value="moved"${peopleFilter.status==="moved"?" selected":""}>Moved</option>
+      <option value="unchanged"${peopleFilter.status==="unchanged"?" selected":""}>Unchanged</option>
+      <option value="tbd"${peopleFilter.status==="tbd"?" selected":""}>Manager TBD</option>
+    </select>
+  </div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Name</th><th>Current role</th><th>Current function</th><th>Current team</th><th>Current manager</th><th>Status</th><th></th></tr></thead>
+    <tbody>${body}</tbody>
+  </table></div>`;
+}
+function statusPill(d){
+  if(d.status==="unalloc") return `<span class="st"><span class="dot unalloc"></span>Not placed</span>`;
+  if(d.status==="unchanged") return `<span class="st"><span class="dot unchanged"></span>Unchanged</span>`;
+  if(d.status==="tbd") return `<span class="st"><span class="dot tbd"></span>Manager TBD</span>`;
+  return `<span class="st"><span class="dot moved"></span>Moved</span>`;
+}
+
+/* ---------- CURRENT ORG (derived) ---------- */
+// group people into function -> teams -> members (as-is units)
+function currentUnits(){
+  const map = new Map();
+  state.people.forEach(p=>{
+    const fn = (p.currentFunction||"").trim() || "(no function)";
+    const tm = (p.currentTeam||"").trim() || "(no team)";
+    if(!map.has(fn)) map.set(fn, new Map());
+    const tmap = map.get(fn);
+    if(!tmap.has(tm)) tmap.set(tm, []);
+    tmap.get(tm).push(p);
+  });
+  return [...map.entries()].sort((a,b)=>a[0].localeCompare(b[0]))
+    .map(([fn,tmap])=>({ fn, teams:[...tmap.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([name,members])=>({name,members})) }));
+}
+// build the as-is reporting hierarchy from the manager field
+function reportingTree(){
+  const byName = new Map();
+  const ensure = (name, person)=>{
+    const k = norm(name); if(!k) return null;
+    if(!byName.has(k)) byName.set(k,{ name:String(name).trim(), person:person||null, children:[] });
+    else if(person && !byName.get(k).person) byName.get(k).person = person;
+    return byName.get(k);
+  };
+  state.people.forEach(p=> ensure(p.name, p));
+  state.people.forEach(p=>{ if(p.currentManager) ensure(p.currentManager, null); });
+  const roots = [];
+  byName.forEach(node=>{
+    const p = node.person;
+    const mgr = p ? p.currentManager : null;
+    if(p && mgr && norm(mgr) && norm(mgr)!==norm(node.name) && byName.has(norm(mgr))){
+      byName.get(norm(mgr)).children.push(node);
+    } else {
+      roots.push(node); // top of chain, unknown manager, or above-scope manager node
+    }
+  });
+  return roots.sort((a,b)=>a.name.localeCompare(b.name));
+}
+function renderNode(node, visited){
+  if(visited.has(node)) return ""; visited.add(node);
+  const p = node.person;
+  const meta = p ? [p.currentRole, p.currentTeam].filter(Boolean).map(esc).join(" · ") : "above scope";
+  const n = node.children.length;
+  const kids = node.children.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(c=>renderNode(c,visited)).join("");
+  return `<li>
+    <span class="onode ${p?'':'ext'}">
+      <span class="onm">${esc(node.name)}</span>
+      <span class="ometa">${meta||"—"}</span>
+      ${n?`<span class="ospan">${n} report${n>1?'s':''}</span>`:''}
+    </span>
+    ${n?`<ul>${kids}</ul>`:''}
+  </li>`;
+}
+// new-org chart: leadership box -> function columns -> stacked area boxes
+function chartTarget(){
+  const funcs = state.org.functions;
+  if(!funcs.length) return `<div class="muted">No target structure yet — build it under <strong>Target structure</strong>.</div>`;
+  const name = (state.org.rootName && state.org.rootName.trim()) ? state.org.rootName.trim() : (state.meta.projectName || "Organisation");
+
+  // reporting map for direct-report counts (consistent with the Impact model)
+  const mgrOf = new Map();
+  state.people.forEach(p=> mgrOf.set(p.id, targetManagerName(p)));
+  const drCount = (person)=>{ if(!person) return 0; const nm=norm(person.name); let n=0; state.people.forEach(p=>{ if(p.id!==person.id && norm(mgrOf.get(p.id)||"")===nm) n++; }); return n; };
+  const inFunction = (f)=>{ const s=new Set(); if(f.managerRole) s.add(f.managerRole.id); f.teams.forEach(t=>t.roles.forEach(r=>s.add(r.id))); return state.people.filter(p=>p.targetRoleId && s.has(p.targetRoleId)).length; };
+  const inTeam = (t)=>{ const s=new Set(t.roles.map(r=>r.id)); return state.people.filter(p=>p.targetRoleId && s.has(p.targetRoleId)).length; };
+  const mgrLine = (holders)=> holders.length
+    ? `<div class="mgr-line">${holders.map(h=>esc(h.name)).join(", ")}</div>`
+    : `<div class="mgr-line"><span class="vac">No manager assigned</span></div>`;
+  const statLine = (ppl,dr,unit)=> `<div class="stat-line">${ppl} ${ppl===1?"person":"people"} in ${unit} · ${dr} direct report${dr===1?"":"s"}</div>`;
+
+  const cols = funcs.map(f=>{
+    const fmHolders = f.leadRoleId ? holdersOfRole(f.leadRoleId) : [];
+    const fdr = fmHolders.reduce((a,h)=>a+drCount(h),0);
+    const head = `<div class="fn-col-head">
+      <div class="fn-title">${esc(f.name)}</div>
+      ${mgrLine(fmHolders)}
+      ${statLine(inFunction(f), fdr, "function")}
+    </div>`;
+    const body = f.teams.length
+      ? f.teams.map(t=>{
+          const leadRole = t.roles.find(r=>r.isLead);
+          const tmHolders = leadRole ? holdersOfRole(leadRole.id) : [];
+          const tdr = tmHolders.reduce((a,h)=>a+drCount(h),0);
+          return `<div class="area-box">
+            <div class="area-title">${esc(t.name)}</div>
+            ${mgrLine(tmHolders)}
+            ${statLine(inTeam(t), tdr, "area")}
+          </div>`;
+        }).join("")
+      : `<div class="muted-mini">No areas yet</div>`;
+    return `<li><div class="fn-col">${head}<div class="fn-col-body">${body}</div></div></li>`;
+  }).join("");
+
+  return `<ul class="orgchart neworg"><li>
+    <span class="lead-box"><span class="lead-name">${esc(name)}</span></span>
+    <div class="lead-stem"></div>
+    <ul class="fn-row">${cols}</ul>
+  </li></ul>`;
+}
+// top-down org chart of the CURRENT (as-is) reporting hierarchy
+function chartCurrent(){
+  const roots = reportingTree();
+  if(!roots.length) return `<div class="muted">No people yet — add them on the People tab.</div>`;
+  const draw = (node,visited)=>{
+    if(visited.has(node)) return ""; visited.add(node);
+    const p=node.person;
+    const role = p ? esc(p.currentRole||"") : "above scope";
+    const kids = node.children.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(c=>draw(c,visited)).join("");
+    const cls = p ? "lvlp" : "lvlx";
+    return `<li><span class="cnode ${cls}"><span class="rl">${esc(node.name)}</span>${role?`<span class="ppl">${role}</span>`:""}</span>${kids?`<ul>${kids}</ul>`:""}</li>`;
+  };
+  const visited=new Set();
+  // multiple roots become sibling trees; wrap so connectors render per tree
+  return `<ul class="orgchart">${roots.map(r=>draw(r,visited)).join("")}</ul>`;
+}
+function renderOrgCharts(){
+  return `<div class="chart-stage" id="chartStage"><div class="chart-inner" id="chartInner">${chartTarget()}</div></div>`;
+}
+// fit the new-org chart to the available width while keeping it readable
+function fitOrgChart(){
+  const stage=document.getElementById("chartStage"), inner=document.getElementById("chartInner");
+  if(!stage||!inner) return;
+  stage.style.height="auto";
+  inner.style.transform="none";
+  const w=inner.scrollWidth||1, h=inner.scrollHeight||1;
+  const availW=stage.clientWidth-16;
+  let s = Math.min(1, availW/w);   // only ever scale down to fit width
+  s = Math.max(s, 0.62);           // readability floor — don't shrink to unreadable
+  const scaledW=w*s, scaledH=h*s;
+  const offX=Math.max(0,(stage.clientWidth - scaledW)/2);
+  const padY=16;
+  inner.style.transformOrigin="top left";
+  inner.style.transform=`translate(${offX}px,${padY}px) scale(${s})`;
+  stage.style.height=(scaledH+padY*2)+"px";              // tall orgs grow the page (vertical scroll)
+  stage.style.overflowX = (scaledW > stage.clientWidth+1) ? "auto" : "hidden";
+}
+function renderCurrentOrg(){
+  if(!state.org.functions.length){
+    return `<div class="view-head"><div><h1>New <em>organisation</em></h1>
+      <p class="sub">This view draws the new organisation from the Target structure pane — build the structure first and it appears here.</p></div></div>
+      <div class="empty-state card"><div class="big">No target structure yet</div>
+      <p>Add functions, areas and roles under <strong>Target structure</strong>, then return here to see the full org chart.</p>
+      <button class="btn" data-act="goBuilder">Go to Target structure</button></div>`;
+  }
+  return `<div class="view-head">
+    <div><h1>New <em>organisation</em></h1>
+      <p class="sub">The target structure as an org chart — leadership at the top, each function as a column with its areas beneath. Build and edit the structure under <strong>Target structure</strong>.</p></div>
+  </div>
+  ${renderOrgCharts()}`;
+}
+
+/* ---------- BUILDER ---------- */
+function renderBuilder(){
+  if(!state.org.functions.length){
+    return `<div class="view-head"><div><h1>Target <em>structure</em></h1>
+      <p class="sub">Build the new organisation: functions, the teams within them, and the roles within each team. Mark one role per team as the team lead — that defines the reporting line used to detect manager changes.</p></div></div>
+    ${topBoxEditor()}
+    <div class="empty-state card"><div class="big">No functions yet</div>
+      <p>Start by adding your first function (e.g. Modules, OT, Installation).</p>
+      <button class="btn" data-act="addFunction">+ Add function</button></div>`;
+  }
+  const fns = state.org.functions.map(f=>{
+    const mgrName = f.managerRole ? holdersOfRole(f.managerRole.id).map(h=>esc(h.name)).join(", ") : "";
+    const teams = f.teams.map(t=>{
+      const roles = t.roles.map(r=>{
+        const held = holdersOfRole(r.id).length;
+        return `<div class="role-row" data-rid="${r.id}" data-tid="${t.id}" data-fid="${f.id}">
+          <span class="lead-tag ${r.isLead?'':'off'}" data-act="toggleLead" title="Team lead">LEAD</span>
+          <input class="role-title" data-f="title" value="${esc(r.title)}" placeholder="Role title">
+          <input class="role-hc" type="number" min="1" data-f="headcount" value="${r.headcount}" title="Headcount / slots">
+          <span class="muted" style="font-size:10px;width:30px;text-align:right">${held}/${r.headcount}</span>
+          <span class="x" data-act="delRole" title="Delete role">&times;</span>
+        </div>`;
+      }).join("");
+      return `<div class="team-card" data-tid="${t.id}" data-fid="${f.id}">
+        <div class="team-head">
+          <input class="team-name" data-f="teamName" value="${esc(t.name)}" placeholder="Team name">
+          <span class="x" data-act="delTeam" title="Delete team">&times;</span>
+        </div>
+        <div class="roles">${roles||'<span class="muted" style="font-size:11px">No roles yet</span>'}</div>
+        <div class="add-inline"><input data-act="newRoleInput" placeholder="New role title… (Enter)"></div>
+      </div>`;
+    }).join("");
+    return `<div class="fn-card" data-fid="${f.id}">
+      <div class="fn-head">
+        <input class="fn-name" data-f="fnName" value="${esc(f.name)}" placeholder="Function name">
+        <span class="fn-lead">Manager:
+          <input class="fn-mgr-title" data-f="mgrRoleTitle" value="${esc(f.managerRole?f.managerRole.title:'Function Manager')}" title="Manager role title">
+          ${mgrName? `<span class="fn-mgr-who">${mgrName}</span>` : '<span class="fn-mgr-who none">unassigned — set in Allocate</span>'}</span>
+        <button class="btn sec sm" data-act="addTeam">+ Team</button>
+        <span class="x" data-act="delFunction" title="Delete function">&times;</span>
+      </div>
+      <div class="teams">${teams||'<span class="muted" style="font-size:12px">No teams yet — add one.</span>'}</div>
+    </div>`;
+  }).join("");
+  return `<div class="view-head"><div><h1>Target <em>structure</em></h1>
+    <p class="sub">Functions → teams → roles. One lead per team sets the reporting line; the function lead is who the team leads report to. Headcount is the number of slots per role.</p></div>
+    <button class="btn" data-act="addFunction">+ Add function</button></div>
+    ${topBoxEditor()}
+    <div class="builder">${fns}</div>`;
+}
+function topBoxEditor(){
+  const name = state.org.rootName!=null ? state.org.rootName : "";
+  return `<div class="topbox card">
+    <span class="tb-cap">Top box name</span>
+    <input data-f="rootName" value="${esc(name)}" placeholder="e.g. GT (defaults to the project name)">
+  </div>`;
+}
+
+/* ---------- ALLOCATE ---------- */
+function renderAlloc(){
+  if(!state.org.functions.length) return needStructure();
+  const total=state.people.length, placed=state.people.filter(p=>p.targetRoleId).length;
+  const pct = total? Math.round(placed/total*100):0;
+  return `<div class="view-head"><div><h1>Allocate <em>people</em></h1>
+    <p class="sub">Tick people on the left — use search and “select all” to grab many at once — then place them: click a target role on the right, or pick one in the bar at the bottom and press Assign.</p></div>
+    <div class="progress-pill">${placed} / ${total} placed${total?` · ${pct}%`:""}</div></div>
+  <div class="alloc2">
+    <div class="alloc-people card">
+      <div class="ap-toolbar">
+        <input class="search" id="allocSearch" placeholder="Search name, current role, function…" value="${esc(allocSearch)}">
+        <select id="allocFilter">
+          <option value="unplaced"${allocFilter==="unplaced"?" selected":""}>Unplaced</option>
+          <option value="all"${allocFilter==="all"?" selected":""}>All</option>
+          <option value="placed"${allocFilter==="placed"?" selected":""}>Placed</option>
+        </select>
+        <label class="selall"><input type="checkbox" id="selAll"> Select all</label>
+      </div>
+      <div class="ap-list" id="apList">${renderApRows()}</div>
+    </div>
+    <div class="alloc-roles card">
+      <div class="ap-toolbar">
+        <input class="search" id="arSearch" placeholder="Find a role, function or area…" value="${esc(arSearch)}">
+      </div>
+      <div class="ar-hint">Click a role to place the selected people</div>
+      <div class="ar-list" id="arList">${renderArTree()}</div>
+    </div>
+  </div>
+  <div class="assign-bar${selectedIds.size?" show":""}" id="assignBar">
+    <span class="ab-count" id="abCount">${selectedIds.size} selected</span>
+    <select id="assignRole">${roleOptions()}</select>
+    <button class="btn sm" data-act="assignSel">Assign</button>
+    <button class="btn ghost sm" data-act="clearSel">Clear</button>
+  </div>`;
+}
+let allocSearch = "";
+let arSearch = "";                   // target-role finder
+let allocFilter = "unplaced";        // 'all' | 'unplaced' | 'placed'
+let selectedIds = new Set();         // people selected for bulk assignment
+function apFiltered(){
+  const q=norm(allocSearch);
+  let list=state.people.slice();
+  if(allocFilter==="unplaced") list=list.filter(p=>!p.targetRoleId);
+  else if(allocFilter==="placed") list=list.filter(p=>p.targetRoleId);
+  if(q) list=list.filter(p=>norm(p.name).includes(q)||norm(p.currentRole).includes(q)||norm(p.currentFunction).includes(q)||norm(p.currentTeam).includes(q));
+  return list;
+}
+function renderApRows(){
+  const list=apFiltered();
+  if(!list.length) return `<div class="ap-empty">${state.people.length? "No people match this filter.":"No people yet — add or import them on the People tab."}</div>`;
+  return list.map(p=>{
+    const t=targetInfo(p);
+    const tgt = t
+      ? `<span class="ptgt">${esc(t.role)} <span class="muted">${esc(t.fn)}</span><span class="rm" data-act="unassignRow" data-pid="${p.id}" title="Unplace">&times;</span></span>`
+      : `<span class="ptgt none">unplaced</span>`;
+    return `<div class="prow${selectedIds.has(p.id)?" sel":""}" data-pid="${p.id}">
+      <input type="checkbox" class="psel"${selectedIds.has(p.id)?" checked":""}>
+      <div class="pinfo"><span class="pn">${esc(p.name)}</span><span class="pm">${esc(p.currentRole||"—")} · ${esc(p.currentFunction||"—")}</span></div>
+      ${tgt}
+    </div>`;
+  }).join("");
+}
+function arSlotHtml(r, isMgr){
+  const held=holdersOfRole(r.id), n=held.length, hc=r.headcount;
+  const cap = n>hc?"over":(n===hc?"full":"");
+  const chips = held.map(p=>`<span class="chip">${esc(p.name)}<span class="rm" data-act="unassign" data-pid="${p.id}">&times;</span></span>`).join("");
+  const tag = isMgr?'<span class="leadmark">FUNCTION LEAD</span>':(r.isLead?'<span class="leadmark">LEAD</span>':'');
+  const emptyTxt = isMgr? "empty — select people, then click" : "empty";
+  return `<div class="rslot${isMgr?" mgr":""}" data-rid="${r.id}" data-act="placeHere">
+    <div class="rs-top"><span class="rs-title">${esc(r.title)} ${tag}</span><span class="rs-cap ${cap}">${n}/${hc}</span></div>
+    <div class="rs-fill">${chips||'<span class="muted" style="font-size:11px">'+emptyTxt+'</span>'}</div>
+  </div>`;
+}
+function renderArTree(){
+  const q=norm(arSearch);
+  let out="";
+  state.org.functions.forEach(f=>{
+    const fnMatch = !q || norm(f.name).includes(q);
+    let mgrSlot="";
+    if(f.managerRole && (!q || fnMatch || norm(f.managerRole.title).includes(q))) mgrSlot = arSlotHtml(f.managerRole, true);
+    let teamsHtml="";
+    f.teams.forEach(t=>{
+      const teamMatch = fnMatch || norm(t.name).includes(q);
+      const roles = t.roles.filter(r=> !q || teamMatch || norm(r.title).includes(q));
+      if(roles.length){
+        teamsHtml += `<div class="ar-team">${esc(t.name)}</div>` + roles.map(r=>arSlotHtml(r,false)).join("");
+      } else if(!q && !t.roles.length){
+        teamsHtml += `<div class="ar-team">${esc(t.name)}</div><div class="muted" style="font-size:11px;padding:2px 0 6px">No roles</div>`;
+      }
+    });
+    if(!q && !f.teams.length) teamsHtml += '<div class="muted" style="font-size:11px;padding:2px 0 6px">No areas</div>';
+    if(mgrSlot || teamsHtml) out += `<div class="ar-fn">${esc(f.name)}</div>${mgrSlot}${teamsHtml}`;
+  });
+  return out || `<div class="ap-empty">No roles match “${esc(arSearch)}”.</div>`;
+}
+function renderArListOnly(){ const el=document.getElementById("arList"); if(el) el.innerHTML=renderArTree(); }
+function roleOptions(){
+  let html=`<option value="">Choose a role…</option>`;
+  state.org.functions.forEach(f=>{
+    if(f.managerRole){
+      html+=`<optgroup label="${esc(f.name)} — lead">`;
+      html+=`<option value="${f.managerRole.id}">${esc(f.managerRole.title)} (${holdersOfRole(f.managerRole.id).length}/${f.managerRole.headcount})</option>`;
+      html+=`</optgroup>`;
+    }
+    f.teams.forEach(t=>{
+      if(!t.roles.length) return;
+      html+=`<optgroup label="${esc(f.name)} ▸ ${esc(t.name)}">`;
+      t.roles.forEach(r=>{ html+=`<option value="${r.id}">${esc(r.title)} (${holdersOfRole(r.id).length}/${r.headcount})</option>`; });
+      html+=`</optgroup>`;
+    });
+  });
+  return html;
+}
+function updateAssignBar(){
+  const c=document.getElementById("abCount"); if(c)c.textContent=selectedIds.size+" selected";
+  const bar=document.getElementById("assignBar"); if(bar)bar.classList.toggle("show", selectedIds.size>0);
+}
+function syncSelAll(){ const sa=document.getElementById("selAll"); if(!sa)return; const ids=apFiltered().map(p=>p.id); sa.checked = ids.length>0 && ids.every(id=>selectedIds.has(id)); }
+function renderApListOnly(){ const el=document.getElementById("apList"); if(el) el.innerHTML=renderApRows(); updateAssignBar(); syncSelAll(); }
+function toggleSelect(pid,on){
+  if(on) selectedIds.add(pid); else selectedIds.delete(pid);
+  const row=document.querySelector('.prow[data-pid="'+pid+'"]');
+  if(row){ row.classList.toggle("sel",on); const cb=row.querySelector(".psel"); if(cb)cb.checked=on; }
+  updateAssignBar(); syncSelAll();
+}
+function assignMany(rid){
+  if(!rid || !selectedIds.size) return;
+  const ids=[...selectedIds]; selectedIds.clear();
+  mutate(()=>{ ids.forEach(id=>{ const p=personById(id); if(p)p.targetRoleId=rid; }); });
+}
+function needStructure(){
+  return `<div class="view-head"><div><h1>Allocate <em>people</em></h1></div></div>
+  <div class="empty-state card"><div class="big">Build the target structure first</div>
+  <p>You need at least one function with an area and roles before you can place people.</p>
+  <button class="btn" data-act="goBuilder">Go to Target structure</button></div>`;
+}
+
+/* ---------- IMPACT ---------- */
+function renderImpact(){
+  const c = counts();
+  const rows = state.people.map(p=>{
+    const d = delta(p); const t = d.target;
+    const cur = `${esc(p.currentFunction||"—")} › ${esc(p.currentTeam||"—")} · ${esc(p.currentRole||"—")}<div class="muted" style="font-size:11px">↳ ${esc(p.currentManager||"—")}</div>`;
+    const tgt = t? `${esc(t.fn)} › ${esc(t.team)} · ${esc(t.role)}<div class="muted" style="font-size:11px">↳ ${esc(t.manager||"—")}</div>` : `<span class="muted">— not placed —</span>`;
+    const ch = t? d.changes.map(x=>`<span class="badge b-${x==='function'?'fn':x==='team'?'team':x==='manager'?'mgr':'role'}">${x}</span>`).join("") || `<span class="muted" style="font-size:12px">no change</span>` : "";
+    return `<tr><td>${esc(p.name)}</td><td>${cur}</td><td>${tgt}</td><td>${ch}</td><td>${statusPill(d)}</td></tr>`;
+  }).join("");
+
+  // span of control (function managers + area leads)
+  const mgrOf = new Map(); state.people.forEach(p=> mgrOf.set(p.id, targetManagerName(p)));
+  const spanRows = [];
+  allRoles().forEach(({fn,team,role})=>{
+    if(!(role.isFunctionManager || role.isLead)) return;
+    const holders = holdersOfRole(role.id);
+    const mgrName = holders.length ? holders.map(h=>esc(h.name)).join(", ") : "(vacant)";
+    const where = role.isFunctionManager ? `${esc(fn.name)} · function lead` : `${esc(team.name)} · ${esc(fn.name)}`;
+    let directs = 0;
+    if(holders.length){
+      const names = new Set(holders.map(h=>norm(h.name)));
+      state.people.forEach(p=>{ if(!holders.some(h=>h.id===p.id) && names.has(norm(mgrOf.get(p.id)||""))) directs++; });
+    }
+    spanRows.push(`<tr><td>${mgrName}</td><td>${where}</td><td>${esc(role.title)}</td><td>${directs}</td></tr>`);
+  });
+
+  return `<div class="view-head"><div><h1>Impacted <em>personnel</em></h1>
+    <p class="sub">The transition view: what changes for each person from current to target — function, team, role, and reporting line.</p></div>
+    <button class="btn sec sm" data-act="exportImpact">Export CSV</button></div>
+  <div class="kpis">
+    <div class="kpi"><div class="n">${c.total}</div><div class="l">In scope</div></div>
+    <div class="kpi"><div class="n">${c.moved}</div><div class="l">Moving</div></div>
+    <div class="kpi"><div class="n ${c.mgrCh?'warn':''}">${c.mgrCh}</div><div class="l">New manager</div></div>
+    <div class="kpi"><div class="n ${c.unalloc?'bad':''}">${c.unalloc}</div><div class="l">Not placed</div></div>
+    <div class="kpi"><div class="n ${c.vac?'warn':''}">${c.vac}</div><div class="l">Vacancies</div></div>
+  </div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Name</th><th>Current (as-is)</th><th>Target (to-be)</th><th>Changes</th><th>Status</th></tr></thead>
+    <tbody>${rows||'<tr><td colspan="5" class="muted" style="text-align:center;padding:24px">No people yet.</td></tr>'}</tbody>
+  </table></div>
+  <div class="spanwrap"><h2>Span of <em>control</em></h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Manager</th><th>Team · Function</th><th>Lead role</th><th>Direct reports</th></tr></thead>
+    <tbody>${spanRows.join("")||'<tr><td colspan="4" class="muted" style="text-align:center;padding:18px">Mark team leads in the structure to see spans.</td></tr>'}</tbody>
+  </table></div></div>`;
+}
+
+/* ============================ EVENTS ============================ */
+const main = document.getElementById("main");
+
+// nav
+document.getElementById("tabs").addEventListener("click", e=>{
+  const b = e.target.closest("button[data-view]"); if(!b) return;
+  view = b.dataset.view; selectedPersonId=null; render();
+});
+
+// project name
+document.getElementById("projName").addEventListener("input", e=>{ state.meta.projectName = e.target.value; save(); });
+
+// delegated clicks in main
+main.addEventListener("click", e=>{
+  const act = e.target.closest("[data-act]")?.dataset.act;
+  if(act==="goBuilder"){ view="builder"; render(); return; }
+  if(act==="goPeople"){ view="people"; render(); return; }
+  if(act==="lens"){ orgLens = e.target.dataset.lens; render(); return; }
+  // PEOPLE
+  if(act==="addPerson"){ mutate(()=>state.people.push({id:uid("p"),name:"New person",currentRole:"",currentFunction:"",currentTeam:"",currentManager:"",targetRoleId:null})); return; }
+  if(act==="delPerson"){ const tr=e.target.closest("tr"); const id=tr.dataset.pid; mutate(()=>{state.people=state.people.filter(p=>p.id!==id);}); return; }
+  // BUILDER
+  if(act==="addFunction"){ mutate(()=>{ const mr={id:uid("r"),title:"Function Manager",headcount:1,isFunctionManager:true}; state.org.functions.push({id:uid("f"),name:"New function",managerRole:mr,leadRoleId:mr.id,teams:[]}); }); return; }
+  if(act==="delFunction"){ const fid=e.target.closest("[data-fid]").dataset.fid; mutate(()=>clearAllocForFunction(fid)); return; }
+  if(act==="addTeam"){ const fid=e.target.closest("[data-fid]").dataset.fid; mutate(()=>{ const f=state.org.functions.find(x=>x.id===fid); f.teams.push({id:uid("t"),name:"New team",roles:[]}); }); return; }
+  if(act==="delTeam"){ const el=e.target.closest("[data-tid]"); mutate(()=>delTeam(el.dataset.fid||el.closest("[data-fid]").dataset.fid, el.dataset.tid)); return; }
+  if(act==="delRole"){ const el=e.target.closest("[data-rid]"); mutate(()=>delRole(el.dataset.rid)); return; }
+  if(act==="toggleLead"){ const el=e.target.closest("[data-rid]"); mutate(()=>toggleLead(el.dataset.fid,el.dataset.tid,el.dataset.rid)); return; }
+  // ALLOCATE
+  if(act==="placeHere"){ const rid=e.target.closest("[data-rid]").dataset.rid; if(selectedIds.size) assignMany(rid); return; }
+  if(act==="assignSel"){ const sel=document.getElementById("assignRole"); const rid=sel?sel.value:""; if(!rid){ alert("Choose a role to assign to."); return; } if(selectedIds.size) assignMany(rid); return; }
+  if(act==="clearSel"){ selectedIds.clear(); render(); return; }
+  if(act==="unassign"||act==="unassignRow"){ e.stopPropagation(); const id=e.target.dataset.pid; mutate(()=>{ const p=personById(id); if(p)p.targetRoleId=null; }); return; }
+  // IMPACT
+  if(act==="exportImpact"){ exportImpactCsv(); return; }
+  // ALLOCATE — row selection (rows carry no data-act to avoid clashes)
+  const prow = e.target.closest(".prow");
+  if(prow){
+    if(e.target.classList.contains("psel")) return;   // checkbox handled on change
+    if(e.target.closest(".rm")) return;                // unassign handled above
+    const pid=prow.dataset.pid; toggleSelect(pid, !selectedIds.has(pid));
+  }
+});
+
+// delegated input/change in main
+main.addEventListener("input", e=>{
+  // search boxes (these carry an id, not a data-f) — must be handled BEFORE the data-f guard
+  if(e.target.id==="allocSearch"){ allocSearch=e.target.value; renderApListOnly(); return; }
+  if(e.target.id==="arSearch"){ arSearch=e.target.value; renderArListOnly(); return; }
+  if(e.target.id==="peopleSearch"){ peopleFilter.q=e.target.value; renderPeopleTableOnly(); return; }
+  const f = e.target.dataset.f; if(!f) return;
+  // people fields
+  const tr = e.target.closest("tr[data-pid]");
+  if(tr && (f==="name"||f==="currentRole"||f==="currentFunction"||f==="currentTeam"||f==="currentManager")){
+    const p = personById(tr.dataset.pid); if(p){ p[f]=e.target.value; state.meta.savedAt=new Date().toISOString(); localStorage.setItem(LS_KEY,JSON.stringify(state)); stamp(); }
+    return;
+  }
+  // builder fields
+  if(f==="fnName"){ const fid=e.target.closest("[data-fid]").dataset.fid; const fn=state.org.functions.find(x=>x.id===fid); if(fn){fn.name=e.target.value;quietSave();} return; }
+  if(f==="rootName"){ state.org.rootName=e.target.value; quietSave(); return; }
+  if(f==="mgrRoleTitle"){ const fid=e.target.closest("[data-fid]").dataset.fid; const fn=state.org.functions.find(x=>x.id===fid); if(fn&&fn.managerRole){fn.managerRole.title=e.target.value;quietSave();} return; }
+  if(f==="teamName"){ const el=e.target.closest("[data-tid]"); const fn=state.org.functions.find(x=>x.id===(el.dataset.fid||el.closest("[data-fid]").dataset.fid)); const t=fn.teams.find(x=>x.id===el.dataset.tid); if(t){t.name=e.target.value;quietSave();} return; }
+  if(f==="title"||f==="headcount"){ const el=e.target.closest("[data-rid]"); const r=findRole(el.dataset.rid); if(r){ if(f==="headcount"){const v=parseInt(e.target.value,10); r.headcount=isNaN(v)||v<1?1:v;} else r.title=e.target.value; quietSave(); } return; }
+});
+main.addEventListener("change", e=>{
+  if(e.target.dataset.act==="setFnLead"){ const fid=e.target.closest("[data-fid]").dataset.fid; const fn=state.org.functions.find(x=>x.id===fid); fn.leadRoleId=e.target.value||null; quietSave(); render(); return; }
+  if(e.target.id==="peopleStatus"){ peopleFilter.status=e.target.value; render(); return; }
+  if(e.target.id==="allocFilter"){ allocFilter=e.target.value; renderApListOnly(); return; }
+  if(e.target.id==="selAll"){ const ids=apFiltered().map(p=>p.id); if(e.target.checked) ids.forEach(id=>selectedIds.add(id)); else ids.forEach(id=>selectedIds.delete(id)); renderApListOnly(); return; }
+  if(e.target.classList.contains("psel")){ const row=e.target.closest(".prow"); if(row) toggleSelect(row.dataset.pid, e.target.checked); return; }
+});
+// Enter to add role
+main.addEventListener("keydown", e=>{
+  if(e.key==="Enter" && e.target.dataset.act==="newRoleInput"){
+    const val=e.target.value.trim(); if(!val) return;
+    const el=e.target.closest("[data-tid]"); const fid=el.dataset.fid||el.closest("[data-fid]").dataset.fid;
+    mutate(()=>{ const fn=state.org.functions.find(x=>x.id===fid); const t=fn.teams.find(x=>x.id===el.dataset.tid); t.roles.push({id:uid("r"),title:val,headcount:1,isLead:t.roles.length===0}); });
+  }
+});
+
+function quietSave(){ state.meta.savedAt=new Date().toISOString(); localStorage.setItem(LS_KEY,JSON.stringify(state)); stamp(); }
+function renderPeopleTableOnly(){ render(); const s=document.getElementById("peopleSearch"); if(s){s.focus();s.setSelectionRange(s.value.length,s.value.length);} }
+
+/* ---- structure mutation helpers ---- */
+function findRole(rid){ for(const f of state.org.functions)for(const t of f.teams){const r=t.roles.find(x=>x.id===rid);if(r)return r;} return null; }
+function delRole(rid){
+  state.people.forEach(p=>{ if(p.targetRoleId===rid)p.targetRoleId=null; });
+  for(const f of state.org.functions){ for(const t of f.teams){ const i=t.roles.findIndex(r=>r.id===rid); if(i>=0){ if(f.leadRoleId===rid)f.leadRoleId=null; t.roles.splice(i,1); return; } } }
+}
+function delTeam(fid,tid){
+  const fn=state.org.functions.find(x=>x.id===fid); if(!fn)return;
+  const t=fn.teams.find(x=>x.id===tid); if(t){ t.roles.forEach(r=>{ state.people.forEach(p=>{if(p.targetRoleId===r.id)p.targetRoleId=null;}); if(fn.leadRoleId===r.id)fn.leadRoleId=null; }); }
+  fn.teams=fn.teams.filter(x=>x.id!==tid);
+}
+function clearAllocForFunction(fid){
+  const fn=state.org.functions.find(x=>x.id===fid); if(!fn)return;
+  if(fn.managerRole) state.people.forEach(p=>{if(p.targetRoleId===fn.managerRole.id)p.targetRoleId=null;});
+  fn.teams.forEach(t=>t.roles.forEach(r=>state.people.forEach(p=>{if(p.targetRoleId===r.id)p.targetRoleId=null;})));
+  state.org.functions=state.org.functions.filter(x=>x.id!==fid);
+}
+function toggleLead(fid,tid,rid){
+  const fn=state.org.functions.find(x=>x.id===fid); const t=fn.teams.find(x=>x.id===tid);
+  const r=t.roles.find(x=>x.id===rid); const was=r.isLead;
+  t.roles.forEach(x=>x.isLead=false);
+  r.isLead=!was;
+  if(was && fn.leadRoleId===rid) fn.leadRoleId=null;
+}
+function assign(pid,rid){ mutate(()=>{ const p=personById(pid); if(p)p.targetRoleId=rid; }); }
+
+/* ============================ RENDER WRAPPER ============================ */
+const _render = render;
+render = function(){
+  _render();
+  if(view==="currentorg") requestAnimationFrame(fitOrgChart);
+  if(view==="allocate"){ updateAssignBar(); syncSelAll(); }
+};
+window.addEventListener("resize", ()=>{ if(view==="currentorg") fitOrgChart(); });
+
+/* ============================ IMPORT / EXPORT ============================ */
+document.getElementById("btnExport").addEventListener("click", ()=>{
+  const blob = new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob);
+  a.download=(state.meta.projectName||"operating-model").replace(/[^\w\-]+/g,"_")+".json"; a.click(); URL.revokeObjectURL(a.href);
+});
+document.getElementById("btnImport").addEventListener("click", ()=>document.getElementById("fileJson").click());
+document.getElementById("fileJson").addEventListener("change", e=>{
+  const f=e.target.files[0]; if(!f)return; const r=new FileReader();
+  r.onload=()=>{ try{ const s=JSON.parse(r.result); if(s&&s.org&&s.people){ state=s; normalize(); save(); render(); } else alert("Not a valid snapshot file."); }catch(err){ alert("Could not read file: "+err.message); } };
+  r.readAsText(f); e.target.value="";
+});
+function bindCsv(btn){ btn && btn.addEventListener("click", ()=>openCsvModal()); }
+document.getElementById("btnImportCsv").addEventListener("click", openCsvModal);
+document.getElementById("fileCsv").addEventListener("change", e=>{
+  const f=e.target.files[0]; if(!f)return; const r=new FileReader();
+  r.onload=()=>{ importCsvText(r.result); }; r.readAsText(f); e.target.value="";
+});
+document.getElementById("btnReset").addEventListener("click", ()=>{
+  if(confirm("Reset everything? This clears the current project from this browser. Export a snapshot first if you want to keep it.")){ state=blankState(); save(); view="people"; render(); }
+});
+
+function openCsvModal(){
+  const bg=document.createElement("div"); bg.className="modal-bg";
+  bg.innerHTML=`<div class="modal"><div class="modal-h"><h2>Import <em>people</em></h2><span class="x" data-c="x">&times;</span></div>
+  <div class="modal-b">
+    <label>Paste CSV (or use a .csv file)</label>
+    <p class="note">Columns: <strong>name, current role, current function, current team, current manager</strong>. A header row is detected automatically. Imported people are added to the current list.</p>
+    <textarea id="csvText" placeholder="Anna Berg, Process Engineer, Production, Line A, Lars Holm&#10;Mikkel Sørensen, Process Engineer, Production, Line B, Lars Holm"></textarea>
+    <p class="note"><label style="display:inline">Replace existing list&nbsp;</label><input type="checkbox" id="csvReplace" style="width:auto"></p>
+  </div>
+  <div class="modal-f"><button class="btn ghost" data-c="file">Choose .csv file</button><button class="btn ghost" data-c="x">Cancel</button><button class="btn" data-c="go">Import</button></div></div>`;
+  document.body.appendChild(bg);
+  bg.addEventListener("click",ev=>{
+    const c=ev.target.dataset.c; if(ev.target===bg||c==="x"){ bg.remove(); }
+    else if(c==="file"){ document.getElementById("fileCsv").click(); bg.remove(); }
+    else if(c==="go"){ const txt=bg.querySelector("#csvText").value; const repl=bg.querySelector("#csvReplace").checked; bg.remove(); importCsvText(txt,repl); }
+  });
+}
+function parseCsv(text){
+  const rows=[]; let i=0,field="",row=[],inQ=false;
+  while(i<text.length){ const ch=text[i];
+    if(inQ){ if(ch=='"'){ if(text[i+1]=='"'){field+='"';i++;} else inQ=false; } else field+=ch; }
+    else{ if(ch=='"')inQ=true; else if(ch==',' ){row.push(field);field="";} else if(ch=='\n'){row.push(field);rows.push(row);row=[];field="";} else if(ch=='\r'){} else field+=ch; }
+    i++;
+  }
+  if(field.length||row.length){ row.push(field); rows.push(row); }
+  return rows.filter(r=>r.some(c=>c.trim()!==""));
+}
+function importCsvText(text,replace){
+  if(!text||!text.trim()){ alert("Nothing to import."); return; }
+  const rows=parseCsv(text); if(!rows.length){ alert("No rows found."); return; }
+  // header detection
+  const first=rows[0].map(c=>norm(c));
+  const looksHeader = first.some(c=>["name","navn","role","title","function","team","manager"].includes(c));
+  const data = looksHeader? rows.slice(1):rows;
+  const added = data.map(r=>({ id:uid("p"), name:(r[0]||"").trim(), currentRole:(r[1]||"").trim(), currentFunction:(r[2]||"").trim(), currentTeam:(r[3]||"").trim(), currentManager:(r[4]||"").trim(), targetRoleId:null })).filter(p=>p.name);
+  if(!added.length){ alert("No valid rows (need at least a name in the first column)."); return; }
+  mutate(()=>{ if(replace) state.people=added; else state.people=state.people.concat(added); });
+  view="people"; render();
+  alert("Imported "+added.length+" people.");
+}
+function exportImpactCsv(){
+  const head=["Name","Current function","Current team","Current role","Current manager","Target function","Target team","Target role","Target manager","Changes","Status"];
+  const lines=[head];
+  state.people.forEach(p=>{ const d=delta(p); const t=d.target||{};
+    lines.push([p.name,p.currentFunction,p.currentTeam,p.currentRole,p.currentManager,t.fn||"",t.team||"",t.role||"",t.manager||"",d.changes.join("; "),d.status]);
+  });
+  const csv=lines.map(r=>r.map(c=>{ c=String(c==null?"":c); return /[",\n]/.test(c)? '"'+c.replace(/"/g,'""')+'"':c; }).join(",")).join("\n");
+  const blob=new Blob([csv],{type:"text/csv"}); const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob); a.download=(state.meta.projectName||"impact").replace(/[^\w\-]+/g,"_")+"_impact.csv"; a.click(); URL.revokeObjectURL(a.href);
+}
+
+/* people-view CSV button (re-rendered) */
+main.addEventListener("click",e=>{ if(e.target.id==="btnImportCsv2") openCsvModal(); });
+
+/* ============================ BOOT ============================ */
+render();
+</script>
+</body>
+</html>
